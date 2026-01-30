@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hubble's Law Explorer — Measuring the Expanding Universe</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap');
+        
+        :root {
+            --bg-deep: #0a0a12;
+            --bg-surface: #0f1018;
+            --bg-elevated: #161620;
+            --text-primary: #e8e6e3;
+            --text-secondary: #7dd3c0;
+            --text-muted: #4a9b8f;
+            --accent-hubble: #e07850;
+            --accent-data: #50a0e0;
+            --accent-fit: #e05070;
+            --accent-weighted: #9070e0;
+            --border-subtle: rgba(125, 211, 192, 0.12);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Crimson Pro', Georgia, serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 18px;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at 20% 20%, rgba(80,160,224,0.03) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 80%, rgba(224,120,80,0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+        
+        header {
+            padding: 5rem 0 3rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        .title-small {
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        h1 {
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-hubble) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle { font-size: 1.2rem; font-style: italic; color: var(--text-secondary); }
+        section { padding: 3rem 0; border-bottom: 1px solid var(--border-subtle); }
+        
+        h2 {
+            font-size: 1rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        h3 {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin: 2rem 0 1rem;
+            font-weight: 400;
+        }
+        
+        p { margin-bottom: 1.2rem; color: var(--text-secondary); }
+        p.lead { font-size: 1.15rem; color: var(--text-primary); }
+        strong { color: var(--text-primary); }
+        em { color: var(--accent-hubble); font-style: italic; }
+        
+        .concept-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .equation {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            background: var(--bg-elevated);
+            padding: 1.2rem 1.5rem;
+            border-radius: 6px;
+            margin: 1.5rem 0;
+            text-align: center;
+            color: var(--text-primary);
+            border-left: 3px solid var(--accent-hubble);
+        }
+        
+        .equation .var { color: var(--accent-data); }
+        .equation .const { color: var(--accent-hubble); }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+        }
+        
+        .data-table th {
+            text-align: left;
+            padding: 0.8rem;
+            border-bottom: 2px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        
+        .data-table td {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+        
+        .data-table tr:hover td { background: var(--bg-elevated); }
+        
+        .field-explain {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0.5rem 1rem;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+        
+        .field-name {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-data);
+            font-size: 0.85rem;
+        }
+        
+        .field-desc { color: var(--text-secondary); }
+        
+        /* Interactive section */
+        .interactive-section {
+            background: var(--bg-surface);
+            padding: 3rem 2rem;
+            margin: 0 -2rem;
+        }
+        
+        .chart-container {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        canvas { display: block; width: 100%; height: auto; }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .control-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 1rem;
+        }
+        
+        .control-card h4 {
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+        }
+        
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin: 0.5rem 0;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--bg-deep);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .toggle-switch.active { background: var(--accent-hubble); }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        
+        .toggle-switch.active::after { transform: translateX(20px); }
+        
+        .toggle-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .slider-group { margin: 0.8rem 0; }
+        
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+        
+        .slider-group label span {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: var(--bg-deep);
+            border-radius: 3px;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            cursor: pointer;
+        }
+        
+        .results-panel {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        
+        .result-row:last-child { border-bottom: none; }
+        
+        .result-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+        
+        .result-value.highlight { color: var(--accent-hubble); font-size: 1.3rem; }
+        
+        .regression-selector {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        .reg-btn {
+            padding: 0.5rem 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-deep);
+            color: var(--text-muted);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .reg-btn:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+        .reg-btn.active { background: var(--accent-hubble); color: var(--bg-deep); border-color: var(--accent-hubble); }
+        
+        .code-block {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        .code-block .comment { color: var(--text-muted); }
+        .code-block .keyword { color: var(--accent-hubble); }
+        .code-block .string { color: var(--accent-data); }
+        .code-block .number { color: var(--accent-weighted); }
+        
+        .insight-box {
+            background: linear-gradient(135deg, rgba(224,120,80,0.1) 0%, rgba(80,160,224,0.1) 100%);
+            border: 1px solid var(--accent-hubble);
+            border-radius: 6px;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        
+        .insight-box h4 {
+            color: var(--accent-hubble);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+        
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-subtle);
+            border-top-color: var(--accent-hubble);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        footer {
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        footer a { color: var(--text-secondary); text-decoration: none; }
+        
+        @media (max-width: 600px) {
+            .controls-grid { grid-template-columns: 1fr; }
+            .equation { font-size: 0.9rem; padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <p class="title-small">A Pedagogical Exploration</p>
+            <h1>Hubble's Law Explorer</h1>
+            <p class="subtitle">Measuring the expanding universe with Type Ia supernovae</p>
+        </header>
+        
+        <section>
+            <h2>The Big Idea</h2>
+            <p class="lead">
+                In 1929, Edwin Hubble discovered something astonishing: <em>galaxies are flying away from us</em>, 
+                and the farther they are, the faster they recede. This isn't because we're at the centre of an explosion—it's 
+                because <strong>space itself is expanding</strong>.
+            </p>
+            
+            <div class="equation">
+                <span class="var">v</span> = <span class="const">H₀</span> × <span class="var">d</span>
+            </div>
+            
+            <p>
+                This beautifully simple equation says: a galaxy's recession velocity (<span style="color:var(--accent-data)">v</span>, in km/s) 
+                equals the Hubble constant (<span style="color:var(--accent-hubble)">H₀</span>) times its distance 
+                (<span style="color:var(--accent-data)">d</span>, in megaparsecs). The slope of this line—H₀—tells us 
+                <strong>how fast the universe is expanding</strong>.
+            </p>
+            
+            <div class="insight-box">
+                <h4>🌟 Why Type Ia Supernovae?</h4>
+                <p style="margin-bottom:0;">
+                    Type Ia supernovae are "standard candles"—they all explode with nearly the same intrinsic brightness. 
+                    By comparing how bright they <em>appear</em> to how bright they <em>are</em>, we can calculate their distance. 
+                    It's like knowing all lighthouses are equally powerful: a dim one must be far away.
+                </p>
+            </div>
+        </section>
+        
+        <section>
+            <h2>The Pantheon Dataset</h2>
+            <p>
+                We're using the <strong>Pantheon</strong> compilation—over 1,000 Type Ia supernovae observed by multiple 
+                telescopes worldwide. This is real research data, publicly available on GitHub. Let's understand what's in it.
+            </p>
+            
+            <h3>Key Fields Explained</h3>
+            <div class="concept-box">
+                <div class="field-explain">
+                    <span class="field-name">zcmb</span>
+                    <span class="field-desc"><strong>Redshift</strong> — How much the light has been stretched by cosmic expansion. Higher z = faster recession = farther away.</span>
+                    
+                    <span class="field-name">mb</span>
+                    <span class="field-desc"><strong>Apparent magnitude</strong> — How bright the supernova appears from Earth (after corrections). Dimmer = larger number.</span>
+                    
+                    <span class="field-name">dmb</span>
+                    <span class="field-desc"><strong>Magnitude uncertainty</strong> — The measurement error. Smaller = more reliable. We'll use this for weighted regression!</span>
+                    
+                    <span class="field-name">x1, color</span>
+                    <span class="field-desc"><strong>Light-curve parameters</strong> — Shape and colour corrections that standardise each supernova's brightness.</span>
+                    
+                    <span class="field-name">ra, dec</span>
+                    <span class="field-desc"><strong>Sky coordinates</strong> — Right ascension and declination: where to point your telescope.</span>
+                </div>
+            </div>
+            
+            <h3>From Raw Data to Hubble Diagram</h3>
+            <p>The dataset gives us apparent magnitude (m) and redshift (z). Here's how we convert these to velocity and distance:</p>
+            
+            <div class="code-block">
+<span class="comment"># Step 1: Convert magnitude to distance</span>
+<span class="keyword">mu</span> = mb + <span class="number">19.3</span>  <span class="comment"># Add absolute magnitude offset</span>
+<span class="keyword">D_Mpc</span> = <span class="number">10</span> ** ((mu - <span class="number">25</span>) / <span class="number">5</span>)  <span class="comment"># Distance modulus formula</span>
+
+<span class="comment"># Step 2: Convert redshift to velocity</span>
+<span class="keyword">c</span> = <span class="number">299792</span>  <span class="comment"># Speed of light (km/s)</span>
+<span class="keyword">v_kms</span> = z * c  <span class="comment"># Low-z approximation: v ≈ cz</span>
+            </div>
+        </section>
+    </div>
+    
+    <section class="interactive-section">
+        <div class="container">
+            <h2>Interactive Hubble Diagram</h2>
+            
+            <div id="loadingIndicator" class="loading">Loading Pantheon data from GitHub...</div>
+            
+            <div id="mainContent" style="display:none;">
+                <div class="chart-container">
+                    <canvas id="hubbleChart"></canvas>
+                </div>
+                
+                <div class="results-panel">
+                    <div class="result-row">
+                        <span class="result-label">Hubble Constant (H₀)</span>
+                        <span class="result-value highlight" id="h0Value">—</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Supernovae used</span>
+                        <span class="result-value" id="countValue">—</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Regression type</span>
+                        <span class="result-value" id="regType">—</span>
+                    </div>
+                </div>
+                
+                <div class="controls-grid">
+                    <div class="control-card">
+                        <h4>Regression Method</h4>
+                        <div class="regression-selector">
+                            <button class="reg-btn active" data-method="ols">OLS</button>
+                            <button class="reg-btn" data-method="weighted">Weighted</button>
+                            <button class="reg-btn" data-method="loglog">Log-Log</button>
+                        </div>
+                        <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.8rem;">
+                            OLS = Ordinary Least Squares<br>
+                            Weighted = 1/σ² weighting<br>
+                            Log-Log = Fixed slope = 1
+                        </p>
+                    </div>
+                    
+                    <div class="control-card">
+                        <h4>Redshift Filter</h4>
+                        <div class="slider-group">
+                            <label>Minimum z <span id="zMinVal">0.01</span></label>
+                            <input type="range" id="zMinSlider" min="0.01" max="0.1" step="0.01" value="0.01">
+                        </div>
+                        <div class="slider-group">
+                            <label>Maximum z <span id="zMaxVal">2.30</span></label>
+                            <input type="range" id="zMaxSlider" min="0.5" max="2.5" step="0.1" value="2.3">
+                        </div>
+                    </div>
+                    
+                    <div class="control-card">
+                        <h4>Display Options</h4>
+                        <div class="toggle-row">
+                            <div class="toggle-switch active" id="showErrorsToggle"></div>
+                            <span class="toggle-label">Show error bars</span>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-switch active" id="showFitToggle"></div>
+                            <span class="toggle-label">Show regression line</span>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-switch" id="logScaleToggle"></div>
+                            <span class="toggle-label">Log scale axes</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-card">
+                        <h4>Sample Data</h4>
+                        <div id="sampleTable" style="max-height:150px; overflow-y:auto;">
+                            <table class="data-table" style="font-size:0.7rem;">
+                                <thead><tr><th>z</th><th>D (Mpc)</th><th>v (km/s)</th><th>σ</th></tr></thead>
+                                <tbody id="sampleBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <div class="container">
+        <section>
+            <h2>Understanding the Regressions</h2>
+            
+            <h3>1. Ordinary Least Squares (OLS)</h3>
+            <p>
+                The simplest approach: find the line that minimises the sum of squared vertical distances from each point. 
+                Every supernova counts equally, regardless of how uncertain its measurement is.
+            </p>
+            <div class="equation">
+                minimise Σ(<span class="var">v<sub>i</sub></span> − <span class="const">H₀</span> × <span class="var">d<sub>i</sub></span>)²
+            </div>
+            
+            <h3>2. Weighted Least Squares</h3>
+            <p>
+                Smarter: give more weight to supernovae with smaller error bars. A measurement with half the uncertainty 
+                gets <em>four times</em> the influence (weight = 1/σ²). This is how professional cosmologists do it.
+            </p>
+            <div class="equation">
+                minimise Σ <span class="var">w<sub>i</sub></span>(<span class="var">v<sub>i</sub></span> − <span class="const">H₀</span> × <span class="var">d<sub>i</sub></span>)² &nbsp; where &nbsp; <span class="var">w<sub>i</sub></span> = 1/σ<sub>i</sub>²
+            </div>
+            
+            <div class="insight-box">
+                <h4>💡 Why Weighting Matters</h4>
+                <p style="margin-bottom:0;">
+                    Imagine two supernovae: one measured with σ = 0.1 mag, another with σ = 0.5 mag. 
+                    In weighted regression, the precise one has 25× more influence. This prevents noisy outliers 
+                    from dragging the fit away from the true answer.
+                </p>
+            </div>
+            
+            <h3>3. Log-Log Regression (Fixed Slope)</h3>
+            <p>
+                Taking logarithms of both sides of v = H₀d gives: log(v) = log(H₀) + log(d). 
+                This is a line with <strong>slope exactly 1</strong>. We only need to find the intercept, which gives us H₀.
+            </p>
+            <div class="equation">
+                log₁₀(<span class="var">v</span>) = log₁₀(<span class="const">H₀</span>) + log₁₀(<span class="var">d</span>)
+            </div>
+            <p>
+                This method is robust to outliers and tests whether the data really follows Hubble's linear law. 
+                If the universe obeyed a <em>different</em> power law (v ∝ d<sup>n</sup>), we'd see a different slope.
+            </p>
+        </section>
+        
+        <section>
+            <h2>What Does H₀ Tell Us?</h2>
+            <p>
+                The Hubble constant isn't just a number—it encodes the <strong>age and fate of the universe</strong>.
+            </p>
+            
+            <div class="concept-box">
+                <p><strong>Current best estimates:</strong> ~67–74 km/s/Mpc (there's actually a famous disagreement called the "Hubble tension"!)</p>
+                <p><strong>Inverse of H₀ ≈ age of universe:</strong> 1/H₀ ≈ 14 billion years (roughly)</p>
+                <p style="margin-bottom:0;"><strong>Interpretation:</strong> A galaxy 1 Mpc away recedes at ~70 km/s. A galaxy 100 Mpc away recedes at ~7,000 km/s.</p>
+            </div>
+            
+            <div class="insight-box">
+                <h4>🔭 Try This</h4>
+                <p style="margin-bottom:0;">
+                    Use the controls above to filter only low-redshift supernovae (z < 0.1). Compare OLS vs Weighted regression. 
+                    Notice how the weighted fit is more stable? That's the power of using measurement uncertainties properly!
+                </p>
+            </div>
+        </section>
+        
+        <section>
+            <h2>Querying Astronomical Databases</h2>
+            <p>
+                The Pantheon data lives on GitHub. Here's how to fetch it programmatically:
+            </p>
+            
+            <div class="code-block">
+<span class="comment"># Python: Load directly from GitHub</span>
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+url = <span class="string">"https://github.com/dscolnic/Pantheon/raw/master/lcparam_full_long.txt"</span>
+
+colnames = [<span class="string">'name'</span>, <span class="string">'zcmb'</span>, <span class="string">'zhel'</span>, <span class="string">'dz'</span>, <span class="string">'mb'</span>, <span class="string">'dmb'</span>,
+            <span class="string">'x1'</span>, <span class="string">'dx1'</span>, <span class="string">'color'</span>, <span class="string">'dcolor'</span>,
+            <span class="string">'3rdvar'</span>, <span class="string">'d3rdvar'</span>, <span class="string">'cov_m_s'</span>, <span class="string">'cov_m_c'</span>, <span class="string">'cov_s_c'</span>,
+            <span class="string">'set'</span>, <span class="string">'ra'</span>, <span class="string">'dec'</span>, <span class="string">'biascor'</span>]
+
+df = pd.read_csv(url, sep=<span class="string">r'\s+'</span>, comment=<span class="string">'#'</span>, names=colnames)
+            </div>
+            
+            <p>
+                For larger catalogues, astronomers use <strong>ADQL</strong> (Astronomical Data Query Language) to query 
+                databases like VizieR, SDSS, or Gaia. The skills you learn here—filtering by redshift, weighting by 
+                uncertainty—apply directly to professional research!
+            </p>
+        </section>
+        
+        <footer>
+            <p>Data: <a href="https://github.com/dscolnic/Pantheon" target="_blank">Pantheon SN Ia Compilation</a> | 
+            Built for astronomy learners</p>
+        </footer>
+    </div>
+    
+    <script>
+        // ============== DATA AND STATE ==============
+        let rawData = [];
+        let filteredData = [];
+        let regressionMethod = 'ols';
+        let showErrors = true;
+        let showFit = true;
+        let logScale = false;
+        let zMin = 0.01;
+        let zMax = 2.3;
+        
+        const canvas = document.getElementById('hubbleChart');
+        const ctx = canvas.getContext('2d');
+        
+        // ============== LOAD DATA ==============
+        async function loadData() {
+            try {
+                const url = 'https://raw.githubusercontent.com/dscolnic/Pantheon/master/lcparam_full_long.txt';
+                const response = await fetch(url);
+                const text = await response.text();
+                
+                const lines = text.split('\n').filter(l => l.trim() && !l.startsWith('#'));
+                
+                rawData = lines.map(line => {
+                    const parts = line.trim().split(/\s+/);
+                    if (parts.length < 6) return null;
+                    
+                    const z = parseFloat(parts[1]); // zcmb
+                    const mb = parseFloat(parts[4]); // apparent mag
+                    const dmb = parseFloat(parts[5]); // error
+                    
+                    if (isNaN(z) || isNaN(mb) || isNaN(dmb) || z <= 0) return null;
+                    
+                    // Convert to distance and velocity
+                    const mu = mb + 19.3;
+                    const D_Mpc = Math.pow(10, (mu - 25) / 5);
+                    const v_kms = z * 299792;
+                    
+                    // Convert magnitude error to approximate distance error
+                    const D_err = D_Mpc * dmb * 0.4605; // ln(10)/5 ≈ 0.4605
+                    
+                    return { z, mb, dmb, D_Mpc, v_kms, D_err, mu };
+                }).filter(d => d !== null);
+                
+                document.getElementById('loadingIndicator').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                
+                filterAndUpdate();
+                updateSampleTable();
+                
+            } catch (error) {
+                document.getElementById('loadingIndicator').innerHTML = 
+                    'Error loading data. Check console for details.';
+                console.error('Failed to load Pantheon data:', error);
+            }
+        }
+        
+        // ============== FILTERING ==============
+        function filterAndUpdate() {
+            filteredData = rawData.filter(d => d.z >= zMin && d.z <= zMax);
+            performRegression();
+            draw();
+        }
+        
+        // ============== REGRESSION ==============
+        function performRegression() {
+            if (filteredData.length < 2) return { H0: 0, method: 'N/A' };
+            
+            let H0, methodName;
+            
+            if (regressionMethod === 'ols') {
+                // OLS through origin: H0 = Σ(d*v) / Σ(d²)
+                let sumDV = 0, sumDD = 0;
+                filteredData.forEach(d => {
+                    sumDV += d.D_Mpc * d.v_kms;
+                    sumDD += d.D_Mpc * d.D_Mpc;
+                });
+                H0 = sumDV / sumDD;
+                methodName = 'Ordinary Least Squares';
+                
+            } else if (regressionMethod === 'weighted') {
+                // Weighted through origin: H0 = Σ(w*d*v) / Σ(w*d²)
+                let sumWDV = 0, sumWDD = 0;
+                filteredData.forEach(d => {
+                    const w = 1 / (d.dmb * d.dmb);
+                    sumWDV += w * d.D_Mpc * d.v_kms;
+                    sumWDD += w * d.D_Mpc * d.D_Mpc;
+                });
+                H0 = sumWDV / sumWDD;
+                methodName = 'Weighted (1/σ²)';
+                
+            } else if (regressionMethod === 'loglog') {
+                // Fixed slope=1: log(v) = log(H0) + log(d)
+                // So log(H0) = mean(log(v) - log(d))
+                let sumLogRatio = 0;
+                filteredData.forEach(d => {
+                    sumLogRatio += Math.log10(d.v_kms) - Math.log10(d.D_Mpc);
+                });
+                const logH0 = sumLogRatio / filteredData.length;
+                H0 = Math.pow(10, logH0);
+                methodName = 'Log-Log (fixed slope)';
+            }
+            
+            document.getElementById('h0Value').textContent = H0.toFixed(2) + ' km/s/Mpc';
+            document.getElementById('countValue').textContent = filteredData.length;
+            document.getElementById('regType').textContent = methodName;
+            
+            return { H0, methodName };
+        }
+        
+        // ============== DRAWING ==============
+        function draw() {
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.width / dpr;
+            const h = canvas.height / dpr;
+            
+            // Clear
+            ctx.fillStyle = '#0a0a12';
+            ctx.fillRect(0, 0, w, h);
+            
+            if (filteredData.length === 0) return;
+            
+            // Margins
+            const margin = { top: 30, right: 30, bottom: 60, left: 80 };
+            const plotW = w - margin.left - margin.right;
+            const plotH = h - margin.top - margin.bottom;
+            
+            // Data ranges
+            let xMin, xMax, yMin, yMax;
+            
+            if (logScale) {
+                xMin = Math.log10(Math.max(1, Math.min(...filteredData.map(d => d.D_Mpc))));
+                xMax = Math.log10(Math.max(...filteredData.map(d => d.D_Mpc)));
+                yMin = Math.log10(Math.max(1, Math.min(...filteredData.map(d => d.v_kms))));
+                yMax = Math.log10(Math.max(...filteredData.map(d => d.v_kms)));
+            } else {
+                xMin = 0;
+                xMax = Math.max(...filteredData.map(d => d.D_Mpc)) * 1.05;
+                yMin = 0;
+                yMax = Math.max(...filteredData.map(d => d.v_kms)) * 1.05;
+            }
+            
+            // Scaling functions
+            const xScale = (val) => {
+                const v = logScale ? Math.log10(Math.max(1, val)) : val;
+                return margin.left + (v - xMin) / (xMax - xMin) * plotW;
+            };
+            const yScale = (val) => {
+                const v = logScale ? Math.log10(Math.max(1, val)) : val;
+                return margin.top + plotH - (v - yMin) / (yMax - yMin) * plotH;
+            };
+            
+            // Grid
+            ctx.strokeStyle = 'rgba(125, 211, 192, 0.08)';
+            ctx.lineWidth = 1;
+            
+            const xTicks = 6, yTicks = 6;
+            for (let i = 0; i <= xTicks; i++) {
+                const x = margin.left + (i / xTicks) * plotW;
+                ctx.beginPath();
+                ctx.moveTo(x, margin.top);
+                ctx.lineTo(x, margin.top + plotH);
+                ctx.stroke();
+            }
+            for (let i = 0; i <= yTicks; i++) {
+                const y = margin.top + (i / yTicks) * plotH;
+                ctx.beginPath();
+                ctx.moveTo(margin.left, y);
+                ctx.lineTo(margin.left + plotW, y);
+                ctx.stroke();
+            }
+            
+            // Axes
+            ctx.strokeStyle = 'rgba(125, 211, 192, 0.3)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(margin.left, margin.top);
+            ctx.lineTo(margin.left, margin.top + plotH);
+            ctx.lineTo(margin.left + plotW, margin.top + plotH);
+            ctx.stroke();
+            
+            // Axis labels
+            ctx.fillStyle = '#7dd3c0';
+            ctx.font = '14px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText(logScale ? 'log₁₀(Distance) [Mpc]' : 'Distance (Mpc)', 
+                margin.left + plotW/2, h - 15);
+            
+            ctx.save();
+            ctx.translate(20, margin.top + plotH/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText(logScale ? 'log₁₀(Velocity) [km/s]' : 'Recession Velocity (km/s)', 0, 0);
+            ctx.restore();
+            
+            // Tick labels
+            ctx.fillStyle = '#4a9b8f';
+            ctx.font = '11px JetBrains Mono';
+            ctx.textAlign = 'center';
+            
+            for (let i = 0; i <= xTicks; i++) {
+                const val = xMin + (i / xTicks) * (xMax - xMin);
+                const x = margin.left + (i / xTicks) * plotW;
+                const label = logScale ? val.toFixed(1) : (val > 1000 ? (val/1000).toFixed(0)+'k' : val.toFixed(0));
+                ctx.fillText(label, x, margin.top + plotH + 20);
+            }
+            
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= yTicks; i++) {
+                const val = yMin + (i / yTicks) * (yMax - yMin);
+                const y = margin.top + plotH - (i / yTicks) * plotH;
+                const label = logScale ? val.toFixed(1) : (val > 1000 ? (val/1000).toFixed(0)+'k' : val.toFixed(0));
+                ctx.fillText(label, margin.left - 10, y + 4);
+            }
+            
+            // Error bars (if enabled)
+            if (showErrors && !logScale) {
+                ctx.strokeStyle = 'rgba(80, 160, 224, 0.15)';
+                ctx.lineWidth = 1;
+                filteredData.forEach(d => {
+                    const x = xScale(d.D_Mpc);
+                    const y1 = yScale(d.v_kms);
+                    const xErr = Math.abs(xScale(d.D_Mpc + d.D_err) - x);
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(x - xErr, y1);
+                    ctx.lineTo(x + xErr, y1);
+                    ctx.stroke();
+                });
+            }
+            
+            // Data points
+            filteredData.forEach(d => {
+                const x = xScale(d.D_Mpc);
+                const y = yScale(d.v_kms);
+                
+                // Size by inverse error (more precise = larger)
+                const size = Math.max(2, Math.min(5, 3 / d.dmb));
+                
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(80, 160, 224, 0.5)';
+                ctx.fill();
+            });
+            
+            // Regression line
+            if (showFit) {
+                const result = performRegression();
+                const H0 = result.H0;
+                
+                ctx.strokeStyle = '#e05070';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                
+                if (logScale) {
+                    // In log space: log(v) = log(H0) + log(d)
+                    const logH0 = Math.log10(H0);
+                    const x1 = xMin, y1 = logH0 + xMin;
+                    const x2 = xMax, y2 = logH0 + xMax;
+                    ctx.moveTo(xScale(Math.pow(10, x1)), yScale(Math.pow(10, y1)));
+                    ctx.lineTo(xScale(Math.pow(10, x2)), yScale(Math.pow(10, y2)));
+                } else {
+                    ctx.moveTo(xScale(0), yScale(0));
+                    const maxD = xMax;
+                    ctx.lineTo(xScale(maxD), yScale(H0 * maxD));
+                }
+                ctx.stroke();
+                
+                // Label the line
+                ctx.fillStyle = '#e05070';
+                ctx.font = 'bold 12px JetBrains Mono';
+                ctx.textAlign = 'left';
+                const labelX = margin.left + plotW * 0.7;
+                const labelY = margin.top + 30;
+                ctx.fillText(`H₀ = ${H0.toFixed(1)} km/s/Mpc`, labelX, labelY);
+            }
+        }
+        
+        // ============== SAMPLE TABLE ==============
+        function updateSampleTable() {
+            const tbody = document.getElementById('sampleBody');
+            tbody.innerHTML = '';
+            
+            const sample = filteredData.slice(0, 20);
+            sample.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${d.z.toFixed(3)}</td>
+                    <td>${d.D_Mpc.toFixed(0)}</td>
+                    <td>${d.v_kms.toFixed(0)}</td>
+                    <td>${d.dmb.toFixed(2)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // ============== EVENT HANDLERS ==============
+        document.querySelectorAll('.reg-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.reg-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                regressionMethod = btn.dataset.method;
+                filterAndUpdate();
+            });
+        });
+        
+        document.getElementById('zMinSlider').addEventListener('input', (e) => {
+            zMin = parseFloat(e.target.value);
+            document.getElementById('zMinVal').textContent = zMin.toFixed(2);
+            filterAndUpdate();
+            updateSampleTable();
+        });
+        
+        document.getElementById('zMaxSlider').addEventListener('input', (e) => {
+            zMax = parseFloat(e.target.value);
+            document.getElementById('zMaxVal').textContent = zMax.toFixed(2);
+            filterAndUpdate();
+            updateSampleTable();
+        });
+        
+        document.getElementById('showErrorsToggle').addEventListener('click', function() {
+            this.classList.toggle('active');
+            showErrors = this.classList.contains('active');
+            draw();
+        });
+        
+        document.getElementById('showFitToggle').addEventListener('click', function() {
+            this.classList.toggle('active');
+            showFit = this.classList.contains('active');
+            draw();
+        });
+        
+        document.getElementById('logScaleToggle').addEventListener('click', function() {
+            this.classList.toggle('active');
+            logScale = this.classList.contains('active');
+            draw();
+        });
+        
+        // ============== RESIZE ==============
+        function resizeCanvas() {
+            const canvas = document.getElementById('hubbleChart');
+            const ctx = canvas.getContext('2d');
+            const container = canvas.parentElement;
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            const w = rect.width - 32;
+            const h = w * 0.55;
+
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.scale(dpr, dpr);
+
+            draw();
+        }
+
+        
+        window.addEventListener('resize', resizeCanvas);
+        
+        // ============== INIT ==============
+        setTimeout(() => {
+            resizeCanvas();
+            loadData();
+        }, 100);
+    </script>
+</body>
+</html>
